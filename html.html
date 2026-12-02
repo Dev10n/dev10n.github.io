@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dev10n</title>
+<style>
+  body {
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font: 16px/1.5 "Times New Roman", Times, serif;
+  }
+  a { color: #0000cc; }
+  a:visited { color: #551a8b; }
+  code, pre { font-family: "Courier New", Courier, monospace; font-size: 14px; }
+  pre { background: #f2f2f2; border: 1px solid #bbb; padding: 8px 10px; overflow-x: auto; }
+
+  #top { border-bottom: 3px solid #000; padding: 14px 20px 10px; }
+  #top h1 { margin: 0; font-size: 28px; }
+  #top .sub { margin: 2px 0 0; color: #444; font-style: italic; }
+
+  #tabs { background: #eee; border-bottom: 1px solid #888; padding: 0 20px; }
+  #tabs a {
+    display: inline-block;
+    padding: 6px 14px;
+    margin-right: 2px;
+    color: #000;
+    text-decoration: none;
+    border: 1px solid #888;
+    border-bottom: 0;
+    background: #ddd;
+    position: relative;
+    top: 1px;
+  }
+  #tabs a:hover { background: #f5f5f5; }
+  #tabs a.on { background: #fff; font-weight: bold; }
+
+  #page { max-width: 760px; padding: 10px 20px 30px; }
+  h2 { font-size: 22px; border-bottom: 1px solid #888; padding-bottom: 2px; }
+  h3 { font-size: 17px; margin-bottom: 4px; }
+  .pane { display: none; }
+  .pane.on { display: block; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #888; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+
+  a.dl {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #ddd;
+    color: #000;
+    text-decoration: none;
+    border: 2px outset #999;
+    font-weight: bold;
+  }
+  a.dl:hover { background: #f0f0f0; }
+  a.dl:active { border-style: inset; }
+
+  #foot { border-top: 1px solid #888; padding: 10px 20px 24px; font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <h1>dev10n</h1>
+  <p class="sub">Small games and tools. Free to try.</p>
+</div>
+
+<div id="tabs">
+  <a href="#software">Software</a>
+  <a href="#about">About</a>
+  <a href="#download">Download</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<div id="page">
+
+  <div class="pane" id="software">
+    <h2>Software</h2>
+    <p>Things I have made or am making. Click a name for details.</p>
+
+    <table>
+      <tr><th>Name</th><th>What it is</th><th>Status</th></tr>
+      <tr>
+        <td><a href="#download">project-one</a></td>
+        <td>Short description of the first project.</td>
+        <td>in progress</td>
+      </tr>
+      <tr>
+        <td>project-two</td>
+        <td>Short description of the second project.</td>
+        <td>idea</td>
+      </tr>
+    </table>
+
+    <h3>Latest news</h3>
+    <ul>
+      <li><b>2026-12-02</b> &mdash; Site is up.</li>
+    </ul>
+  </div>
+
+  <div class="pane" id="about">
+    <h2>About</h2>
+    <p>I build small games and tools and put them online for free. Most of it is made while learning, so some things are unfinished or broken. If you find a bug, tell me.</p>
+    <p>Everything here is a hobby project made by one person.</p>
+  </div>
+
+  <div class="pane" id="download">
+    <h2>Download</h2>
+    <p>Nothing released yet. When there is, it will be listed here with a version number and a date.</p>
+
+    <h3>project-one</h3>
+    <pre>version   0.0.0
+released  not yet
+license   to be decided
+file      project-one.zip</pre>
+    <p>
+      <a class="dl" href="downloads/project-one.zip" download>Download project-one.zip</a>
+    </p>
+    <h3>All files</h3>
+    <p>Everything currently in the <code>downloads</code> folder:</p>
+    <ul id="files"><li>Loading...</li></ul>
+
+    <p>Source code will be on <a href="https://github.com/dev10n">GitHub</a>.</p>
+  </div>
+
+  <div class="pane" id="contact">
+    <h2>Contact</h2>
+    <p>Bug reports and ideas are welcome. The best way is to open an issue on <a href="https://github.com/dev10n">GitHub</a>.</p>
+  </div>
+
+</div>
+
+<div id="foot">
+  Page last edited 2026-12-02.
+</div>
+
+<script>
+  var panes = document.querySelectorAll(".pane");
+  var links = document.querySelectorAll("#tabs a");
+
+  function show() {
+    var id = (location.hash || "#software").slice(1);
+    if (!document.getElementById(id)) id = "software";
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].classList.toggle("on", panes[i].id === id);
+    }
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle("on", links[j].getAttribute("href") === "#" + id);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", show);
+  show();
+
+  /* Lists the files in the repo's "downloads" folder automatically.
+     Change REPO or FOLDER if yours are named differently. */
+  var REPO = "dev10n/dev10n.github.io";
+  var FOLDER = "downloads";
+  var list = document.getElementById("files");
+
+  fetch("https://api.github.com/repos/" + REPO + "/contents/" + FOLDER)
+    .then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    })
+    .then(function (items) {
+      list.innerHTML = "";
+      items.filter(function (f) { return f.type === "file"; }).forEach(function (f) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = FOLDER + "/" + f.name;
+        a.setAttribute("download", "");
+        a.textContent = f.name;
+        li.appendChild(a);
+        li.appendChild(document.createTextNode(" (" + Math.max(1, Math.round(f.size / 1024)) + " KB)"));
+        list.appendChild(li);
+      });
+      if (!list.children.length) list.innerHTML = "<li>No files yet.</li>";
+    })
+    .catch(function () {
+      list.innerHTML = "<li>Could not load the file list.</li>";
+    });
+</script>
+</body>
+</html>
